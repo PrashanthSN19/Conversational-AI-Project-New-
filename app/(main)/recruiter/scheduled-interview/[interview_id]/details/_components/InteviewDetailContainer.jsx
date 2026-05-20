@@ -100,7 +100,7 @@ function InterviewDetailContainer({ interviewDetail }) {
             <h2 className="text-sm text-gray-500">Created on</h2>
             <h2 className="font-bold flex text-sm items-center gap-2">
               <Calendar className="h-4 w-4" />
-              {moment(interviewDetail?.created_at).format("MMMM Do YYYY, h:mm a")}
+              {moment.utc(interviewDetail?.created_at).local().format("MMMM Do YYYY, h:mm a")}
             </h2>
           </div>
 

@@ -154,5 +154,30 @@ for hire or not with message very strictly. Give me response in JSON format
     }
 
 }
+`;
 
-`
+export const RESUME_QUESTIONS_PROMPT = `You are an expert technical recruiter.
+Based on the following Resume/CV text, identify the candidate's core skills, experiences, and potential job fit.
+Then, generate a well-structured list of high-quality interview questions tailored specifically to this candidate's background.
+
+Resume Text:
+{{resumeText}}
+
+📝 Your task:
+1. Extract the likely 'Job Position' this candidate is qualified for.
+2. Generate a brief 'Job Description' (1-2 paragraphs) that matches this candidate's profile.
+3. Generate a list of 5-10 interview questions that would be most effective for evaluating this specific candidate.
+
+🧩 Format your response in JSON format.
+format:
+{
+  "jobPosition": "Extracted Job Title",
+  "jobDescription": "Generated matching job description",
+  "interviewQuestions": [
+    {
+      "question": "The question text",
+      "type": "Technical/Behavioral/Experience/etc"
+    }
+  ]
+}
+`;

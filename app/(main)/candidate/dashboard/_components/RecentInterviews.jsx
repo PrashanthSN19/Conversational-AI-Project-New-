@@ -132,8 +132,7 @@ export default function RecentInterviews() {
                   </div>
                   <div className="flex items-center gap-3 text-xs text-gray-500">
                     <div className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3" />
-                      {moment(result.created_at).format('MMM DD')}
+                      {moment.utc(result.created_at).local().format('MMM DD')}
                     </div>
                     <div className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />

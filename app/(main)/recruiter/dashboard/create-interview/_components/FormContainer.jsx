@@ -12,8 +12,14 @@ import {
 } from '@/components/ui/select';
 import { ArrowRight } from 'lucide-react';
 
-function FormContainer({ onHandleInputChange, GoToNext }) {
-  const [interviewType, setInterviewType] = useState([]);
+function FormContainer({ onHandleInputChange, GoToNext, formData }) {
+  const [interviewType, setInterviewType] = useState(formData?.type || []);
+
+  useEffect(() => {
+    if (formData?.type) {
+      setInterviewType(formData.type);
+    }
+  }, [formData]);
 
   useEffect(() => {
     if (interviewType) {
@@ -39,6 +45,7 @@ console.log(interviewType);
         <Input
           placeholder="e.g. Software Engineer"
           className="mt-2"
+          value={formData?.jobPosition || ''}
           onChange={(event) => {
             onHandleInputChange('jobPosition', event.target.value);
           }}
@@ -49,6 +56,7 @@ console.log(interviewType);
         <Textarea
           placeholder="Enter detailed job description"
           className="h-[200px] mt-2"
+          value={formData?.jobDescription || ''}
           onChange={(event) => {
             onHandleInputChange('jobDescription', event.target.value);
           }}
@@ -57,12 +65,15 @@ console.log(interviewType);
       <div className="mt-4">
         <h2 className="text-sm font-medium">Interview Duration</h2>
         <Select
+          value={formData?.duration || ''}
           onValueChange={(value) => {
             onHandleInputChange('duration', value);
           }}
         >
           <SelectTrigger className="w-full mt-2">
-            <SelectValue placeholder="Select Duration" />
+            <SelectValue placeholder="Select Duration">
+              {formData?.duration || "Select Duration"}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="5 Min">5 Min</SelectItem>

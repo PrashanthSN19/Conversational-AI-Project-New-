@@ -30,6 +30,14 @@ function QuestionList({ formData, onCreateLink }) {
   }, [formData]);
 
   const GenerateQuestionList = async () => {
+    if (formData?.cvQuestions) {
+      console.log("Using pre-generated CV questions");
+      setQuestionList({ interviewQuestions: formData.cvQuestions });
+      setLoading(false);
+      hasCalled.current = true;
+      return;
+    }
+
     setLoading(true);
     hasCalled.current = true;
     try {
@@ -217,20 +225,7 @@ function QuestionList({ formData, onCreateLink }) {
             Generated Questions
           </h2>
 
-          {/* Credit Info */}
-          <div className="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-blue-800">
-                  Credits Remaining:
-                </span>
-                <span className="text-lg font-bold text-blue-600">
-                  {user?.credits || 0}
-                </span>
-              </div>
-              <div className="text-sm text-blue-600">Cost: 1 Credit</div>
-            </div>
-          </div>
+
 
           {/* Add Question Form */}
           <div className="mb-8 p-4 bg-gray-50 rounded-lg border border-gray-200">

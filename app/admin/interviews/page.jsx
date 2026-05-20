@@ -178,7 +178,7 @@ function InterviewAnalytics() {
       ...filteredInterviews.map(interview => [
         interview.title || interview.name || 'N/A',
         interview.userEmail || interview.email || 'N/A',
-        moment(interview.created_at).format('YYYY-MM-DD HH:mm'),
+        moment.utc(interview.created_at).local().format('YYYY-MM-DD HH:mm'),
         interview.candidateCount,
         interview.completedCount,
         interview.avgScore,
@@ -191,7 +191,7 @@ function InterviewAnalytics() {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `interviews-${moment().format('YYYY-MM-DD')}.csv`;
+    a.download = `interviews-${moment.utc().local().format('YYYY-MM-DD')}.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
     toast.success('Interviews exported successfully');
@@ -419,7 +419,7 @@ function InterviewAnalytics() {
                             </span>
                             <span className="flex items-center">
                               <Calendar className="w-3 h-3 mr-1" />
-                              {moment(interview.created_at).format('MMM DD, YYYY')}
+                              {moment.utc(interview.created_at).local().format('MMM DD, YYYY')}
                             </span>
                           </div>
                         </div>

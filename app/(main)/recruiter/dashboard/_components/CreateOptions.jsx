@@ -1,4 +1,4 @@
-import { Phone, Video, Coins, AlertCircle } from 'lucide-react'
+import { Video, Coins, AlertCircle, FileText } from 'lucide-react'
 import React from 'react'
 import Link from 'next/link'
 import { useUser } from '@/app/provider'
@@ -46,16 +46,21 @@ function CreateOptions() {
         )}
       </div>
 
-      <div className='bg-white border border-gray-200 rounded-lg p-5 shadow-sm'>
-        <Phone className='p-2 text-blue-600 bg-blue-50 rounded-lg h-12 w-12' />
-        <h2 className="mt-3 font-semibold">Create Phone Screening Call</h2>
-        <p className='text-gray-500 text-sm'>
-          Schedule phone screening calls with candidates
-        </p>
-        <div className="mt-3 text-xs text-gray-400">
-          Coming Soon
+      <Link href={hasCredits ? '/recruiter/dashboard/create-from-cv' : '#'}>
+        <div className={`bg-white border border-gray-200 rounded-lg p-5 shadow-sm h-full ${hasCredits ? 'cursor-pointer hover:shadow-md transition-shadow' : 'cursor-not-allowed opacity-60'}`}>
+          <FileText className='p-2 text-blue-600 bg-blue-50 rounded-lg h-12 w-12' />
+          <h2 className="mt-3 font-semibold">Create Interview via Resume (CV)</h2>
+          <p className='text-gray-500 text-sm'>
+            Upload a candidate’s CV to automatically generate interview questions based on their skills and experience.
+          </p>
+          <div className="mt-3 flex items-center gap-2 text-sm">
+            <Coins className="w-4 h-4 text-blue-600" />
+            <span className="text-blue-600 font-medium">
+              Cost: 1 Credit
+            </span>
+          </div>
         </div>
-      </div>
+      </Link>
     </div>
   )
 }

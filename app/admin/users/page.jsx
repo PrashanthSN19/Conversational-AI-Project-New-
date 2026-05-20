@@ -122,7 +122,7 @@ function UserManagement() {
       ...filteredUsers.map(user => [
         user.name || 'N/A',
         user.email || 'N/A',
-        moment(user.created_at).format('YYYY-MM-DD HH:mm'),
+        moment.utc(user.created_at).local().format('YYYY-MM-DD HH:mm'),
         user.interviewCount,
         user.candidateCount,
         user.credits || 0,
@@ -134,7 +134,7 @@ function UserManagement() {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `users-${moment().format('YYYY-MM-DD')}.csv`;
+    a.download = `users-${moment.utc().local().format('YYYY-MM-DD')}.csv`;
     a.click();
     window.URL.revokeObjectURL(url);
     toast.success('Users exported successfully');
@@ -536,7 +536,7 @@ function UserManagement() {
                          </span>
                          <span className="flex items-center">
                            <Calendar className="w-3 h-3 mr-1" />
-                           {moment(user.created_at).format('MMM DD, YYYY')}
+                           {moment.utc(user.created_at).local().format('MMM DD, YYYY')}
                          </span>
                        </div>
                      </div>

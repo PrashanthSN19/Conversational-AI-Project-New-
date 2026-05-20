@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Coins } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Progress } from '@/components/ui/progress';
 import FormContainer from './_components/FormContainer';
@@ -18,17 +18,40 @@ function CreateInterview() {
   const { user } = useUser();
   const [loading, setLoading] = useState(false);
 
-  // Check credits when component mounts and when user changes
+  // Check credits and check for CV analysis data
   useEffect(() => {
     if (user && user.credits <= 0) {
       toast.error("You don't have enough credits to create an interview");
       router.push('/recruiter/billing');
     }
+
+    // Check for CV analysis source
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('source') === 'cv') {
+        const storedAnalysis = localStorage.getItem('cv_analysis');
+        if (storedAnalysis) {
+          try {
+            const analysis = JSON.parse(storedAnalysis);
+            setFormData({
+              jobPosition: analysis.jobPosition || '',
+              jobDescription: analysis.jobDescription || '',
+              duration: '10 Min', // Default duration
+              type: ['Technical'], // Default type
+              cvQuestions: analysis.interviewQuestions || null
+            });
+            toast.success("Loaded details from CV analysis");
+          } catch (e) {
+            console.error("Failed to parse CV analysis", e);
+          }
+        }
+      }
+    }
   }, [user, router]);
 
   const onHandleInputChange = (field, value) => {
     setFormData((prev) => ({
-      ...prev, 
+      ...prev,
       [field]: value
     }));
   };
@@ -52,13 +75,13 @@ function CreateInterview() {
       toast.error(`${missingField} is required`);
       return;
     }
-    
+
     setStep(step + 1);
   };
 
   const onCreateLink = async (interview_id) => {
     setLoading(true);
-    
+
     // Double-check credits before proceeding
     if (user?.credits <= 0) {
       toast.error("Please purchase credits to create an interview");
@@ -84,54 +107,30 @@ function CreateInterview() {
         <ArrowLeft onClick={() => router.back()} className="cursor-pointer" />
         <h2 className="font-bold text-2xl">Create New Interview</h2>
       </div>
-      
-      {/* Credits Display */}
-      {user && (
-        <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Coins className="w-5 h-5 text-blue-600" />
-              <span className="text-sm font-medium text-blue-800">Credits Available:</span>
-              <span className="text-lg font-bold text-blue-600">{user.credits || 0}</span>
-            </div>
-            <div className="text-sm text-blue-600">
-              Cost: 1 Credit per interview
-            </div>
-          </div>
-          {user.credits <= 2 && (
-            <div className="mt-2 text-xs text-amber-600">
-              {user.credits === 0 
-                ? "No credits remaining. Purchase more to continue."
-                : user.credits === 1 
-                ? "Only 1 credit remaining. Consider purchasing more."
-                : "Low credits remaining. Consider purchasing more."
-              }
-            </div>
-          )}
-        </div>
-      )}
-      
+
+
       <Progress value={step * 33.33} className="my-5 h-2 w-full" />
-      
+
       {step === 1 && (
         <FormContainer
-          onHandleInputChange={onHandleInputChange} 
+          formData={formData}
+          onHandleInputChange={onHandleInputChange}
           GoToNext={onGoToNext}
         />
       )}
-      
+
       {step === 2 && (
-        <QuestionList 
-          formData={formData} 
+        <QuestionList
+          formData={formData}
           onCreateLink={onCreateLink}
           loading={loading}
         />
       )}
-      
+
       {step === 3 && (
-        <InterviewLink 
+        <InterviewLink
           interview_id={interviewId}
-          formData={formData} 
+          formData={formData}
         />
       )}
     </div>

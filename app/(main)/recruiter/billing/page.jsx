@@ -1,10 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Coins, Check } from "lucide-react";
+import { ArrowLeft, Coins, Check, QrCode, X, CheckCircle2, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { useUser } from "@/app/provider";
 
@@ -56,36 +62,58 @@ const CREDIT_PACKAGES = [
   }
 ];
 
+// UPI details
+const UPI_ID = "prashanthpraship56@okicici";
+const UPI_NAME = "Prashanth S N";
+
 export default function Billing() {
   const [selectedPackage, setSelectedPackage] = useState(CREDIT_PACKAGES[1]); // Default to professional
   const [loading, setLoading] = useState(false);
+  const [showQRModal, setShowQRModal] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
   const router = useRouter();
   const { user, updateUserCredits } = useUser();
 
-  const handlePurchase = async () => {
+  // Build UPI payment URL and QR
+  const getUpiUrl = (pkg) => {
+    return `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&am=${pkg.price}&cu=INR&tn=${encodeURIComponent(`${pkg.name} - ${pkg.credits} Interview Credits`)}`;
+  };
+
+  const getQrImageUrl = (pkg) => {
+    const upiUrl = getUpiUrl(pkg);
+    return `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUrl)}&color=000000&bgcolor=ffffff&margin=10`;
+  };
+
+  // Open QR modal on Purchase Credits click
+  const handlePurchase = () => {
+    setPaymentSuccess(false);
+    setShowQRModal(true);
+  };
+
+  // Called after user confirms payment
+  const handlePaymentConfirm = async () => {
     setLoading(true);
-    
     try {
-      // Update user credits
       const currentCredits = user?.credits || 0;
       const newCredits = currentCredits + selectedPackage.credits;
-      
+
       const result = await updateUserCredits(newCredits);
-      
+
       if (result.success) {
-        toast.success(`Successfully purchased ${selectedPackage.credits} credits! You now have ${newCredits} credits.`);
-        
+        setPaymentSuccess(true);
+        toast.success(`Payment successful. ${selectedPackage.credits} credits added to your account.`);
+        // Auto close after 3 seconds
         setTimeout(() => {
-          router.push('/recruiter/dashboard');
-        }, 2000);
+          setShowQRModal(false);
+          setPaymentSuccess(false);
+        }, 3000);
       } else {
         toast.error("Failed to update credits. Please try again.");
         console.error("Credit update error:", result.error);
       }
-      
     } catch (error) {
-      toast.error("Purchase failed. Please try again.");
-      console.error("Purchase error:", error);
+      toast.error("Something went wrong. Please try again.");
+      console.error("Payment confirm error:", error);
     } finally {
       setLoading(false);
     }
@@ -133,13 +161,12 @@ export default function Billing() {
         {/* Credit Packages */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {CREDIT_PACKAGES.map((pkg) => (
-            <Card 
+            <Card
               key={pkg.id}
-              className={`relative cursor-pointer transition-all hover:shadow-lg ${
-                selectedPackage.id === pkg.id 
-                  ? 'ring-2 ring-blue-500 border-blue-500' 
-                  : 'hover:border-gray-300'
-              }`}
+              className={`relative cursor-pointer transition-all hover:shadow-lg ${selectedPackage.id === pkg.id
+                ? 'ring-2 ring-blue-500 border-blue-500'
+                : 'hover:border-gray-300'
+                }`}
               onClick={() => setSelectedPackage(pkg)}
             >
               {pkg.popular && (
@@ -149,7 +176,7 @@ export default function Billing() {
                   </span>
                 </div>
               )}
-              
+
               <CardHeader className="text-center pb-4">
                 <CardTitle className="flex items-center justify-center gap-2">
                   <Coins className="w-6 h-6 text-blue-600" />
@@ -162,7 +189,7 @@ export default function Billing() {
                   ${pkg.pricePerCredit.toFixed(2)} per credit
                 </div>
               </CardHeader>
-              
+
               <CardContent>
                 <div className="space-y-3">
                   {pkg.features.map((feature, index) => (
@@ -172,7 +199,7 @@ export default function Billing() {
                     </div>
                   ))}
                 </div>
-                
+
                 <div className="mt-6 text-center">
                   <div className="text-2xl font-bold text-blue-600 mb-1">
                     {pkg.credits}
@@ -199,36 +226,29 @@ export default function Billing() {
                   {selectedPackage.name}
                 </span>
               </div>
-              
+
               <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
                 <span className="font-medium">Credits:</span>
                 <span className="text-blue-600 font-semibold">
                   {selectedPackage.credits} credits
                 </span>
               </div>
-              
+
               <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg border border-blue-200">
                 <span className="font-bold">Total:</span>
                 <span className="text-blue-600 font-bold text-lg">
                   ${selectedPackage.price}
                 </span>
               </div>
-              
-              <Button 
+
+              <Button
                 onClick={handlePurchase}
-                disabled={loading}
                 className="w-full bg-blue-600 hover:bg-blue-700"
               >
-                {loading ? (
-                  <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    Processing...
-                  </>
-                ) : (
-                  `Purchase ${selectedPackage.credits} Credits`
-                )}
+                <QrCode className="w-4 h-4 mr-2" />
+                Purchase {selectedPackage.credits} Credits
               </Button>
-              
+
               <p className="text-xs text-gray-500 text-center">
                 Credits are valid for 12 months from purchase date
               </p>
@@ -236,42 +256,127 @@ export default function Billing() {
           </CardContent>
         </Card>
 
-        {/* Info Section */}
-        <div className="mt-12 max-w-2xl mx-auto">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4 text-center">
-            How Credits Work
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Coins className="w-6 h-6 text-blue-600" />
-              </div>
-              <h3 className="font-medium mb-2">1 Credit = 1 Interview</h3>
-              <p className="text-sm text-gray-600">
-                Each interview creation costs exactly 1 credit
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <Check className="w-6 h-6 text-green-600" />
-              </div>
-              <h3 className="font-medium mb-2">Unlimited Candidates</h3>
-              <p className="text-sm text-gray-600">
-                One interview link can be shared with unlimited candidates
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                <span className="text-purple-600 font-bold">12</span>
-              </div>
-              <h3 className="font-medium mb-2">12 Month Validity</h3>
-              <p className="text-sm text-gray-600">
-                Credits are valid for 12 months from purchase
-              </p>
-            </div>
-          </div>
-        </div>
+
       </div>
+
+      {/* ── UPI QR Payment Modal ── */}
+      <Dialog open={showQRModal} onOpenChange={(open) => { if (!loading) setShowQRModal(open); }}>
+        <DialogContent className="max-w-sm w-full p-0 overflow-hidden rounded-2xl">
+          {paymentSuccess ? (
+            /* ── Success State ── */
+            <div className="flex flex-col items-center justify-center py-12 px-6 text-center bg-white">
+              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-4">
+                <CheckCircle2 className="w-10 h-10 text-green-600" />
+              </div>
+              <h2 className="text-xl font-bold text-gray-900 mb-2">Payment Successful!</h2>
+              <p className="text-gray-600 text-sm">
+                Payment successful. Credits added to your account.
+              </p>
+              <div className="mt-4 flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full px-4 py-2">
+                <Coins className="w-4 h-4 text-blue-600" />
+                <span className="text-blue-700 font-semibold text-sm">
+                  +{selectedPackage.credits} credits added
+                </span>
+              </div>
+              <p className="text-xs text-gray-400 mt-4">Closing automatically…</p>
+            </div>
+          ) : (
+            /* ── QR Payment State ── */
+            <div className="bg-white">
+              {/* Modal Header */}
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+                <DialogHeader>
+                  <DialogTitle className="text-white text-center text-lg font-semibold">
+                    Pay via UPI
+                  </DialogTitle>
+                </DialogHeader>
+                <p className="text-blue-100 text-center text-xs mt-1">
+                  Scan and pay using any UPI app
+                </p>
+              </div>
+
+              {/* Package Summary */}
+              <div className="flex items-center justify-between px-6 py-3 bg-blue-50 border-b border-blue-100">
+                <div>
+                  <p className="text-xs text-gray-500">Package</p>
+                  <p className="font-semibold text-gray-800 text-sm">{selectedPackage.name}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-gray-500">Amount</p>
+                  <p className="font-bold text-blue-600 text-lg">${selectedPackage.price}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-xs text-gray-500">Credits</p>
+                  <p className="font-bold text-green-600 text-sm">{selectedPackage.credits} credits</p>
+                </div>
+              </div>
+
+              {/* QR Code */}
+              <div className="flex flex-col items-center px-6 py-5">
+                <div className="bg-white rounded-xl shadow-md border border-gray-100 p-3 mb-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={getQrImageUrl(selectedPackage)}
+                    alt="UPI QR Code"
+                    width={220}
+                    height={220}
+                    className="rounded-lg"
+                  />
+                </div>
+
+                <div className="text-center mb-1">
+                  <p className="text-xs text-gray-500">UPI ID</p>
+                  <p className="font-mono text-sm font-semibold text-gray-800 select-all">
+                    {UPI_ID}
+                  </p>
+                </div>
+
+                <p className="text-xs text-gray-400 mt-1">Pay to: <span className="font-medium text-gray-600">{UPI_NAME}</span></p>
+
+                {/* Instructions */}
+                <div className="mt-4 w-full bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">
+                  <p className="text-xs text-amber-800 font-medium mb-1">📱 How to pay:</p>
+                  <ol className="text-xs text-amber-700 space-y-0.5 list-decimal list-inside">
+                    <li>Open Google Pay, PhonePe, Paytm or any UPI app</li>
+                    <li>Scan the QR code above</li>
+                    <li>Pay <strong>${selectedPackage.price}</strong> and complete the transaction</li>
+                    <li>Click the button below to confirm</li>
+                  </ol>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="px-6 pb-6 flex flex-col gap-3">
+                <Button
+                  onClick={handlePaymentConfirm}
+                  disabled={loading}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3"
+                >
+                  {loading ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      Confirming Payment…
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4" />
+                      I&apos;ve Completed the Payment
+                    </span>
+                  )}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => setShowQRModal(false)}
+                  disabled={loading}
+                  className="w-full text-gray-500 hover:text-gray-700 text-sm"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -73,7 +73,7 @@ export default function InterviewDetailPage() {
           </CardTitle>
           <CardDescription>
             Created by: <span className="font-medium">{interview.userEmail || interview.email || 'Unknown'}</span>
-            <span className="ml-4 text-gray-500">{moment(interview.created_at).format('MMM DD, YYYY HH:mm')}</span>
+            <span className="ml-4 text-gray-500">{moment.utc(interview.created_at).local().format('MMM DD, YYYY HH:mm')}</span>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">

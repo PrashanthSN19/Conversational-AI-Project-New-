@@ -105,7 +105,7 @@ function InterviewCard({ interview, viewDetail = false, onDelete }) {
               </h2>
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                 <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-300">
-                  {moment(interview?.created_at).format("DD MMM YYYY")}
+                  {moment.utc(interview?.created_at).local().format("DD MMM YYYY")}
                 </span>
                 <span className="text-xs text-gray-300 dark:text-gray-500">•</span>
                 <span className="text-xs sm:text-sm text-gray-500 dark:text-gray-300">

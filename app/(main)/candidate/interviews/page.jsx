@@ -127,7 +127,7 @@ export default function CandidateInterviews() {
                     <div className="flex items-center gap-4 text-sm text-gray-500">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-4 h-4" />
-                        {moment(result.created_at).format('MMM DD, YYYY')}
+                        {moment.utc(result.created_at).local().format('MMM DD, YYYY')}
                       </div>
                       <div className="flex items-center gap-1">
                         <Clock className="w-4 h-4" />

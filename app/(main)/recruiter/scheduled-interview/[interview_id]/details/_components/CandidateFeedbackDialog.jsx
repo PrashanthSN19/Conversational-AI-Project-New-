@@ -11,12 +11,14 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/services/supabaseClient";
 import { toast } from "sonner";
-import { Download } from "lucide-react";
+import { Download, BarChart2 } from "lucide-react";
 import Image from "next/image";
+import CandidateGraphModal from "./CandidateGraphModal";
 
 function CandidateFeedbackDialog({ candidate }) {
   const [downloadingCV, setDownloadingCV] = useState(false);
   const [cvAvailable, setCvAvailable] = useState(false);
+  const [showGraph, setShowGraph] = useState(false);
   const [cvFilePath, setCvFilePath] = useState(null);
   const [candidatePicture, setCandidatePicture] = useState(null);
 
@@ -287,7 +289,18 @@ ${candidate?.email || "No Email"}`,
 
               {/* Performance Summary */}
               <div className="mt-5">
-                <h2 className="font-bold">Performance Summary</h2>
+                <div className="flex items-center justify-between mb-1">
+                  <h2 className="font-bold">Performance Summary</h2>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowGraph(true)}
+                    className="flex items-center gap-1.5 text-indigo-600 border-indigo-400 hover:bg-indigo-50 text-xs px-3 py-1 h-auto"
+                  >
+                    <BarChart2 className="w-3.5 h-3.5" />
+                    View Graph
+                  </Button>
+                </div>
                 <div className="p-5 bg-secondary my-3 rounded-md">
                   {summaryArray.length > 0 ? (
                     summaryArray.map((line, index) => (
@@ -300,6 +313,25 @@ ${candidate?.email || "No Email"}`,
                   )}
                 </div>
               </div>
+
+              {/* Interview Recording */}
+              {candidate?.video_url && (
+                <div className="mt-5">
+                  <h2 className="font-bold mb-2">Interview Recording</h2>
+                  <div className="rounded-lg overflow-hidden border border-gray-200 bg-black aspect-video flex items-center justify-center">
+                    <video
+                      src={candidate.video_url}
+                      controls
+                      className="w-full h-full"
+                    >
+                      Your browser does not support the video tag.
+                    </video>
+                  </div>
+                  <p className="text-xs text-gray-400 mt-1 italic">
+                    Note: Recording is stored securely in our cloud storage.
+                  </p>
+                </div>
+              )}
 
               {/* Recommendation Section */}
               <div
@@ -351,6 +383,13 @@ ${candidate?.email || "No Email"}`,
           </DialogDescription>
         </DialogHeader>
       </DialogContent>
+
+      {/* Graph Modal — rendered outside DialogContent to avoid nesting issues */}
+      <CandidateGraphModal
+        open={showGraph}
+        onClose={() => setShowGraph(false)}
+        candidate={candidate}
+      />
     </Dialog>
   );
 }

@@ -11,8 +11,7 @@ import { FEEDBACK_PROMPT } from "@/services/Constants";
 import TimmerComponent from "./_components/TimmerComponent";
 import { getVapiClient } from "@/lib/vapiconfig";
 import { supabase } from "@/services/supabaseClient";
-import { useParams } from "next/navigation";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 function StartInterview() {
@@ -275,6 +274,8 @@ CRITICAL ENDING INSTRUCTIONS:
     };
   }, [vapi]);
 
+
+
   const GenerateFeedback = async () => {
     if (!interviewInfo || !conversation.current) {
       toast.error("Interview data missing. Please restart the interview.");
@@ -386,6 +387,7 @@ CRITICAL ENDING INSTRUCTIONS:
 
   const stopInterview = () => {
     vapi.stop();
+    GenerateFeedback();
   };
 
   const handlePauseInteraction = (isOpen) => {
@@ -507,6 +509,9 @@ CRITICAL ENDING INSTRUCTIONS:
             <div className="flex gap-4 mb-4">
               <AlertConfirmation stopInterview={stopInterview} onOpenChange={handlePauseInteraction}>
                 <button
+                  onClick={() => {
+                    console.log("Immediate stop triggered by user click");
+                  }}
                   className="p-3 rounded-full bg-red-100 text-red-600 hover:bg-red-200 shadow-sm transition-all flex items-center gap-2"
                   aria-label="End call"
                 >
@@ -523,7 +528,7 @@ CRITICAL ENDING INSTRUCTIONS:
         </div>
       </div>
       {isGeneratingFeedback && (
-        <div className="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50">
+        <div className="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-[200]">
           <div className="bg-white rounded-xl p-8 max-w-md w-full text-center">
             <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mx-auto mb-4"></div>
             <h2 className="text-xl font-bold text-gray-800 mb-2">
